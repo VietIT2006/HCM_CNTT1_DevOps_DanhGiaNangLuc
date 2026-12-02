@@ -13,3 +13,14 @@ docker run -d \
   -v pgdata-tk:/var/lib/postgresql/data \
   --memory=256m \
   postgres:16-alpine
+
+attempt=0
+until docker exec pg-tim-kiem pg_isready -U tk -d timkiem >/dev/null 2>&1; do
+  attempt=$((attempt + 1))
+  if [ "$attempt" -ge 30 ]; then
+    docker logs pg-tim-kiem
+    echo "PostgreSQL did not become ready within 60 seconds." >&2
+    exit 1
+  fi
+  sleep 2
+done
