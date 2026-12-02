@@ -21,12 +21,14 @@ Repository:
 
 ### Pipeline phát hành (release.yml): lỗi đã sửa
 
-- Pipeline dùng trigger release thay cho tag và không push image.
-- Đã chuyển sang trigger `push.tags: phat-hanh-*`, chạy test trước build, login GHCR, push image theo tên tag và `latest`, truyền tag qua `APP_VERSION`.
-- Kiểm chứng bằng: push tag `phat-hanh-1`, xem Actions xanh, sau đó `docker run -e SPRING_PROFILES_ACTIVE=local -p 8080:8080 ghcr.io/<tk>/shoplite-shop:phat-hanh-1`.
+- Pipeline kích hoạt bởi `push.tags: phat-hanh-*`, chạy test trước build, đăng nhập GHCR, đẩy image theo tên tag và `latest`, đồng thời truyền tag qua `APP_VERSION`.
+- Tag `phat-hanh-1` thất bại ở bước test vì runner không thể thực thi `app/gradlew` (tệp chưa có quyền executable). Đã sửa mode thành `100755` trong commit `15c0ef2`; test và build của lần phát hành tiếp theo đều thành công.
+- Tag `phat-hanh-2` chạy qua test và build nhưng bước push GHCR báo `denied: permission_denied: write_package`. Nguyên nhân là repository chưa có quyền ghi vào package. Đã thêm repository vào **Package settings > Manage Actions access** và đổi Role từ **Read** sang **Write**; workflow đã có `packages: write`.
+- Kiểm chứng: tag `phat-hanh-3` trỏ tới commit trên `main`; GitHub Actions run `46827036820` thành công. Manifest GHCR của `phat-hanh-3` và `latest` đều trả HTTP 200 và cùng digest. Đã thử `docker info` nhưng Docker Engine cục bộ chưa chạy, nên chưa kiểm chứng được `docker run -e SPRING_PROFILES_ACTIVE=local -p 8080:8080 ghcr.io/vietit2006/shoplite-shop:phat-hanh-3`.
 
 ### Nhật ký dùng AI
 
 | # | Bạn hỏi AI điều gì | AI gợi ý gì | Bạn giữ / sửa / bỏ, vì sao |
 |---|---|---|---|
 | 1 | AI hỗ trợ kiểm tra cấu trúc Compose, Dockerfile và workflow; đề xuất cách dọn Git, sửa healthcheck, mạng, volume và phát hành GHCR | Giữ các cấu hình đã đối chiếu với yêu cầu đề; sửa lại mount Nginx, cổng shop 9090, điều kiện chờ DB và tên image; loại bỏ bất kỳ cấu hình không khớp đề |  |
+| 2 | Vì sao release không đẩy được image lên GHCR sau khi test và build thành công? | Kiểm tra log Actions và quyền truy cập package; repository cần Role Write trong Actions access, đồng thời workflow cần `packages: write` | Giữ cách sửa quyền repository sang Write; xác nhận bằng run `phat-hanh-3` thành công và manifest GHCR trả HTTP 200. Chưa xác nhận `docker run` vì Docker Engine cục bộ chưa chạy. |
