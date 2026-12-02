@@ -1,0 +1,14 @@
+# Gradle, IDE
+app/.gradle/
+app/build/
+.gradle/
+build/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+!**/.env.example
